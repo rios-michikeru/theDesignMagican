@@ -11,27 +11,22 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape' && document.body.classList.contains('open')){$('#toggle').click();$('#toggle').focus()}
 })
 $('#toggle').onclick=()=>$('#toggle').setAttribute('aria-expanded',document.body.classList.toggle('open'))
-const highlights={
- games:[
-  ['mates','Aussie Mates','bopping','Meet the characters through their game menus, icons and play screens.'],
-  ['farty','Farty Pops','pops','From the opening menu to the launch campaign.'],
-  ['monster','Monster Truck','truck','Explore the truck designs and garage interface.'],
-  ['wildlife','Wildlife','koala','A series of illustrated Australian wildlife promotions.']],
- illustrations:[
-  ['portraits','Cosplay Lovers','portrait','Digital paintings and character illustrations.'],
-  ['eye-patch','The Eye Patch Club','sb-eye','A SuperKids Books cover, from the front illustration to the full wrap.'],
-  ['australia','Twelve Apostles','coast','Painted landscapes from the Australian coast and beyond.'],
-  ['shark','Shark Tooth','sb-deluxe','Children’s sketches brought to life in color for SuperKids Books.']],
- banners:[
-  ['mandala','Mandala','gx-g4-1-14','A colorful pattern across mugs, prints and more.'],
-  ['charlo','Jermall Charlo','gx-d7-0','Boxing card artwork and a matching profile banner.'],
-  ['qi-life','Qi Life','affiliate','Campaign graphics for print and social media.'],
-  ['medicinals','Ann’s Medicinals','cbd','See the flat label design alongside the finished product.']],
- ai:[
-  ['qi-wand','QiWand','ai-wand-3','AI product studies exploring light, materials and setting.'],
-  ['surreal','Surreal concepts','calm','Concept cover artwork exploring calm and clarity.'],
-  ['qi-coil','Qi Coil','ai-new3-4','Product visualizations across a range of environments.'],
-  ['health','Performance','ai-new4-2','Concept covers for health and performance.']]
+function categorySlides(id){
+ const covers={
+  games:['mates-icon-1','bopping','poppin-level','bowling','pops'],
+  illustrations:['sb-eye','portrait'],
+  banners:['fluent','affiliate','gx-yt0-2','gx-g5-3-4','gx-d8-11','anns-label','booklet','gx-g3-0-3'],
+  ai:['calm','ai-wand-3','ai-iconsAI-1']
+ }
+ if(id==='games')return gameGroups.map(([key,name,items],i)=>[key,name,covers.games[i],items.length+' designs'])
+ return shelves[id].map(([name,entries],i)=>{
+  const files=entries.flatMap(e=>e[2].split(' '))
+  const cover=covers[id][i]
+  const target=entries.length===1?entries[0][0]:null
+  const description=entries.length===1?'Before and after · '+files.length+' comparisons':
+   entries.slice(0,3).map(e=>e[1]).join(' · ')+(entries.length>3?' and more':'')
+  return [target,name,files.includes(cover)?cover:files[0],description]
+ })
 }
 let slides,order
 let current=1,hero,route,reduce=matchMedia('(prefers-reduced-motion: reduce)'),paused=reduce.matches,frame,elapsed=0,prev=0
@@ -49,17 +44,29 @@ function composition(i){
  const artScene=`<div class="art-haze">${pic(src)}</div><div class="orbit">${rays}</div>${layer(src,'art-focus')}`
  return `<div class="composition ${route==='websites'?'feature'+i:'art-scene'}"><div class="zoom">${route==='websites'?forms[i]:artScene}</div><div class="shade"></div><div class="sparks">${Array.from({length:36},(_,j)=>`<i style="left:${(j*63.75)%100}%;top:${(j*j*7.43)%100}%;--j:${j};width:${2+j%4}px"></i>`).join('')}</div></div>`
 }
+function stepSlide(delta){
+ show(order[(order.indexOf(current)+delta+order.length)%order.length])
+}
 function show(i){
  if(!hero)return
- current=(i+4)%4;elapsed=0
+ current=(i+slides.length)%slides.length;elapsed=0
  const [slug,name,,caption]=slides[current]
- const id=route==='websites'?slug:route+'/'+slug
+ const id=route==='websites'?slug:slug?route+'/'+slug:'section-'+current
  hero.dataset.project=id
  const stage=$('#scene')
  stage.querySelectorAll('.composition').forEach(el=>{el.classList.add('out');setTimeout(()=>el.remove(),900)})
  stage.insertAdjacentHTML('beforeend',composition(current))
  $('#copy').innerHTML=`<div class="headline"><h1>${name}</h1><p>${caption}</p><a class="cta" href="#${id}"><svg viewBox="0 0 28 18" aria-hidden="true"><path d="M1 9Q14 -7 27 9Q14 25 1 9Z"/><circle cx="14" cy="9" r="4"/></svg>${route==='websites'?'Try the demo':'View collection'}</a></div>`
+ if(!slug)$('#copy .cta').onclick=e=>{
+  e.preventDefault()
+  const section=document.getElementById(id)
+  section.focus({preventScroll:true})
+  section.scrollIntoView({behavior:reduce.matches?'instant':'smooth'})
+ }
  document.querySelectorAll('.thumb').forEach((e,j)=>e.setAttribute('aria-pressed',order[j]===current))
+ const activeThumb=hero.querySelector('.thumb[aria-pressed=true]')
+ const rail=activeThumb.parentElement
+ if(rail.scrollHeight>rail.clientHeight)rail.scrollTop=activeThumb.offsetTop-(rail.clientHeight-activeThumb.offsetHeight)/2
  $('#count').textContent='0'+(order.indexOf(current)+1)
  hero.style.setProperty('--progress','0')
 }
@@ -1186,7 +1193,7 @@ function artworkGrid(id){
  }
  const bookIntro='<p class="book-intro">I redraw children’s own doodles and sketches as full-color digital illustrations, keeping their original ideas and details. I create additional illustrations only on request.</p>'
  const bookCaptions={'eye-patch':'Cover & mockup',stranded:'Cover & chapters',race:'Cover & chapters',mirror:'Sketch & cover',shark:'Three editions & artwork'}
- const overview=()=>sections.map(([label,entries])=>`<section class="project-row"><h3>${label}</h3>
+ const overview=()=>sections.map(([label,entries],i)=>`<section class="project-row" id="section-${i}" tabindex="-1"><h3>${label}</h3>
  ${label==='SuperKids Books'?bookIntro:''}
  <div class="shelf cols-${entries.length}">${entries.map(([k,title,items])=>preview(items[0],title,bookCaptions[k]|| (items.length>1?items.length+' pieces ↗':items[0][2]),items.length>1?'#'+id+'/'+k:null)).join('')}</div></section>`).join('')
  const detail=()=>`<div class="shelf detail project-${key} cols-${selected[2].length} ${key==='icons'&&id==='games'?'icon-shelf':''}">${selected[2].map(item=>preview(item,item[1],item[2]===selected[1]||key==='icons'?'':item[2])).join('')}</div>`
@@ -1288,15 +1295,15 @@ function setPause(value){
 }
 function categoryLanding(){
  const web=route==='websites'
- slides=web?projects:highlights[route]
- order=web?[1,2,3,0]:[0,1,2,3]
+ slides=web?projects:categorySlides(route)
+ order=web?[2,1,0,3]:slides.map((_,i)=>i)
  current=order[0]
  const galleryHTML=web?gallery(true)+closing():artworkGrid(route)
- main.innerHTML=`<section id="hero" aria-label="Featured projects"><div id="scene" aria-hidden="true"></div><div id="copy"></div><aside>${order.map(i=>`<button class="thumb ${web?'t'+i:'art-thumb'}" aria-label="${slides[i][1]}" onclick="show(${i})">${pic(web?(i===1?'stage/nanny-cam':artwork[i]):'portfolio/'+slides[i][2])}<i></i></button>`).join('')}</aside><div class="controls"><button aria-label="Previous" onclick="show(current-1)">←</button><b id="count"></b><span>/ 04</span><button aria-label="Next" onclick="show(current+1)">→</button><button id="pause" onclick="setPause(!paused)"></button></div><button class="scroll" onclick="document.querySelector('#work').scrollIntoView({behavior:reduce.matches?'instant':'smooth'})">Scroll <span>↓</span></button></section>`+galleryHTML
+ main.innerHTML=`<section id="hero" aria-label="Featured projects"><div id="scene" aria-hidden="true"></div><div id="copy"></div><aside style="--slide-count:${slides.length}">${order.map(i=>`<button class="thumb ${web?'t'+i:'art-thumb'}" aria-label="${slides[i][1]}" onclick="show(${i})">${pic(web?(i===1?'stage/nanny-cam':artwork[i]):'portfolio/'+slides[i][2])}<i></i></button>`).join('')}</aside><div class="controls"><button aria-label="Previous" onclick="stepSlide(-1)">←</button><b id="count"></b><span>/ ${String(slides.length).padStart(2,'0')}</span><button aria-label="Next" onclick="stepSlide(1)">→</button><button id="pause" onclick="setPause(!paused)"></button></div><button class="scroll" onclick="document.querySelector('#work').scrollIntoView({behavior:reduce.matches?'instant':'smooth'})">Scroll <span>↓</span></button></section>`+galleryHTML
  hero=$('#hero');show(current);setPause(paused)
  let start,px=0,py=0,x=0,y=0
  hero.ontouchstart=e=>start=e.touches[0].clientX
- hero.ontouchend=e=>{let dx=e.changedTouches[0].clientX-start;if(Math.abs(dx)>65)show(current-Math.sign(dx))}
+ hero.ontouchend=e=>{let dx=e.changedTouches[0].clientX-start;if(Math.abs(dx)>65)stepSlide(-Math.sign(dx))}
  hero.onpointermove=e=>{if(e.pointerType==='mouse'){px=(e.clientX/innerWidth-.5)*40;py=(e.clientY/innerHeight-.5)*28}}
  hero.onpointerleave=()=>px=py=0
  hero.onfocusin=e=>{if(e.target.matches(':focus-visible')&&e.target.id!=='pause')setPause(true)}
@@ -1304,7 +1311,7 @@ function categoryLanding(){
   if(!hero)return
   if(!paused&&!document.hidden&&scrollY<innerHeight*.65&&!document.body.classList.contains('open')){
    elapsed+=Math.min(60,now-prev)
-   if(elapsed>=7000)show(current+1)
+   if(elapsed>=7000)stepSlide(1)
    hero.style.setProperty('--progress',elapsed/7000)
   }
   prev=now
@@ -1362,7 +1369,7 @@ function render(){
   else a.removeAttribute('aria-current')
  })
  if(route==='home'||jump)landing()
- else if(route==='websites'||(Object.hasOwn(highlights,route)&&!location.hash.split('/')[1]))categoryLanding()
+ else if(route==='websites'||(Object.hasOwn(shelves,route)&&!location.hash.split('/')[1]))categoryLanding()
  else if(Object.hasOwn(collections,route))main.innerHTML=artworkGrid(route)
  else if(i>=0){
  current=i;project(i)
@@ -1376,6 +1383,6 @@ function render(){
 }
 reduce.onchange=()=>{if(hero)setPause(reduce.matches);else paused=reduce.matches}
 window.onhashchange=render
-window.onkeydown=e=>{if(hero&&!document.querySelector('dialog[open]')&&e.key.startsWith('Arrow')&&['Left','Right'].includes(e.key.slice(5)))show(current+(e.key==='ArrowRight'?1:-1))}
+window.onkeydown=e=>{if(hero&&!document.querySelector('dialog[open]')&&e.key.startsWith('Arrow')&&['Left','Right'].includes(e.key.slice(5)))stepSlide(e.key==='ArrowRight'?1:-1)}
 $('nav').onclick=e=>{if(!e.target.closest('a'))return;document.body.classList.remove('open');$('#toggle').setAttribute('aria-expanded',false)}
 render()
