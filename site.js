@@ -14,7 +14,7 @@ $('#toggle').onclick=()=>$('#toggle').setAttribute('aria-expanded',document.body
 function categorySlides(id){
  const covers={
   games:['app-35','bopping','truck','gremlin','pops'],
-  illustrations:['sb-eye','portrait'],
+  illustrations:['sketch','jasper'],
   banners:['fluent','affiliate','gx-yt0-2','gx-g5-3-4','gx-d8-11','anns-label','booklet','gx-g3-0-3'],
   ai:['calm','ai-wand-3','ai-iconsAI-1']
  }
@@ -23,7 +23,9 @@ function categorySlides(id){
   const files=entries.flatMap(e=>e[2].split(' '))
   const cover=covers[id][i]
   const target=entries.length===1?entries[0][0]:null
-  const description=entries.length===1?'Before and after · '+files.length+' comparisons':
+  const description=id==='illustrations'
+   ? (cover==='sketch'?'The Mermaid · From a child’s sketch to a full-color illustration':'Jasper · Digital painting')
+   : entries.length===1?'Before and after · '+files.length+' comparisons':
    entries.slice(0,3).map(e=>e[1]).join(' · ')+(entries.length>3?' and more':'')
   return [target,name,files.includes(cover)?cover:files[0],description]
  })

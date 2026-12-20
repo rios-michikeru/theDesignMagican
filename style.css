@@ -623,3 +623,6 @@ body:not(.viewing) #work.selection{padding-top:clamp(12px,calc(14svh - 1.15 * cl
 @media(max-height:500px) and (aspect-ratio>1/1){
  #hero aside:has(.art-thumb){width:12svh;max-height:60svh;overflow:auto;scrollbar-width:none}
 }
+
+#hero .art-thumb img[src$="/sketch.webp"]{object-position:right center}
+.art-haze img[src$="/sketch.webp"]{object-position:right;width:200%;margin-left:-100%}
