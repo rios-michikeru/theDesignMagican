@@ -1299,6 +1299,14 @@ function reveal(){
 
 document.addEventListener('click',e=>{
  const a=e.target.closest('a')
+ if(a?.matches('header > a[href="#home"]') && $('.opening') &&
+    !e.defaultPrevented && !e.button && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey){
+  e.preventDefault()
+  if(location.hash && location.hash!=='#home')history.replaceState(history.state,'','#home')
+  if(document.body.classList.contains('open'))$('#toggle').click()
+  window.scrollTo({top:0,behavior:reduce.matches?'instant':'smooth'})
+  return
+ }
  if(!a||a.hash!==location.hash)return
  
  const target={'#home':'.opening','#portfolio':'#work','#about':'#bio','#services':'#offers'}[a.hash]
