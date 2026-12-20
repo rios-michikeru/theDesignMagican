@@ -508,7 +508,10 @@ body:not(.viewing) main .icon-shelf .tile{font-size:14px;text-align:center}
 .rio-connect{gap:2vw}
 .rio-connect>img{width:clamp(88px,9vw,160px)}
 .rio-footer strong{font:600 clamp(24px,2.35vw,50px)/1.15 Montserrat,sans-serif;letter-spacing:-.045em}
-.profiles{gap:8px;margin:14px 0 0 -9px}
+.rio-connect p{margin:8px 0 0;color:#c9c5bc;line-height:1.65}
+.rio-connect p a{color:#edc16d;text-underline-offset:4px}
+.rio-connect p a:is(:hover,:focus-visible){text-decoration:underline}
+.profiles{gap:8px;margin:4px 0 0 -9px}
 .profiles a{display:grid;place-items:center;width:46px;height:46px;color:#edc16d;transition:transform .22s,color .22s}
 .profiles svg{width:27px;fill:currentColor}
 .profiles a:last-child svg{width:32px}
