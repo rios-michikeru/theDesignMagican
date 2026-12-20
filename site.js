@@ -11,7 +11,29 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape' && document.body.classList.contains('open')){$('#toggle').click();$('#toggle').focus()}
 })
 $('#toggle').onclick=()=>$('#toggle').setAttribute('aria-expanded',document.body.classList.toggle('open'))
-const order=[1,2,3,0]
+const highlights={
+ games:[
+  ['mates','Aussie Mates','bopping','Meet the characters through their game menus, icons and play screens.'],
+  ['farty','Farty Pops','pops','From the opening menu to the launch campaign.'],
+  ['monster','Monster Truck','truck','Explore the truck designs and garage interface.'],
+  ['wildlife','Wildlife','koala','A series of illustrated Australian wildlife promotions.']],
+ illustrations:[
+  ['portraits','Cosplay Lovers','portrait','Digital paintings and character illustrations.'],
+  ['eye-patch','The Eye Patch Club','sb-eye','A SuperKids Books cover, from the front illustration to the full wrap.'],
+  ['australia','Twelve Apostles','coast','Painted landscapes from the Australian coast and beyond.'],
+  ['shark','Shark Tooth','sb-deluxe','Children’s sketches brought to life in color for SuperKids Books.']],
+ banners:[
+  ['mandala','Mandala','gx-g4-1-14','A colorful pattern across mugs, prints and more.'],
+  ['charlo','Jermall Charlo','gx-d7-0','Boxing card artwork and a matching profile banner.'],
+  ['qi-life','Qi Life','affiliate','Campaign graphics for print and social media.'],
+  ['medicinals','Ann’s Medicinals','cbd','See the flat label design alongside the finished product.']],
+ ai:[
+  ['qi-wand','QiWand','ai-wand-3','AI product studies exploring light, materials and setting.'],
+  ['surreal','Surreal concepts','calm','Concept cover artwork exploring calm and clarity.'],
+  ['qi-coil','Qi Coil','ai-new3-4','Product visualizations across a range of environments.'],
+  ['health','Performance','ai-new4-2','Concept covers for health and performance.']]
+}
+let slides,order
 let current=1,hero,route,reduce=matchMedia('(prefers-reduced-motion: reduce)'),paused=reduce.matches,frame,elapsed=0,prev=0
 const artwork=['parts/chop7','parts/land','stage/anns-cbd','stage/suncrew-icon']
 function composition(i){
@@ -23,17 +45,20 @@ function composition(i){
  `<div class="depth backdrop"></div><div class="orbit">${rays}</div>${layer('parts/ann73','oil')}`,
  `<div class="depth backdrop"></div>`
  ]
- return `<div class="composition feature${i}"><div class="zoom">${forms[i]}</div><div class="shade"></div><div class="sparks">${Array.from({length:36},(_,j)=>`<i style="left:${(j*63.75)%100}%;top:${(j*j*7.43)%100}%;--j:${j};width:${2+j%4}px"></i>`).join('')}</div></div>`
+ const src='portfolio/'+slides[i][2]
+ const artScene=`<div class="art-haze">${pic(src)}</div><div class="orbit">${rays}</div>${layer(src,'art-focus')}`
+ return `<div class="composition ${route==='websites'?'feature'+i:'art-scene'}"><div class="zoom">${route==='websites'?forms[i]:artScene}</div><div class="shade"></div><div class="sparks">${Array.from({length:36},(_,j)=>`<i style="left:${(j*63.75)%100}%;top:${(j*j*7.43)%100}%;--j:${j};width:${2+j%4}px"></i>`).join('')}</div></div>`
 }
 function show(i){
  if(!hero)return
  current=(i+4)%4;elapsed=0
- const [id,name]=projects[current]
+ const [slug,name,,caption]=slides[current]
+ const id=route==='websites'?slug:route+'/'+slug
  hero.dataset.project=id
  const stage=$('#scene')
  stage.querySelectorAll('.composition').forEach(el=>{el.classList.add('out');setTimeout(()=>el.remove(),900)})
  stage.insertAdjacentHTML('beforeend',composition(current))
- $('#copy').innerHTML=`<div class="headline"><h1>${name}</h1><p>${projects[current][3]}</p><a class="cta" href="#${id}"><svg viewBox="0 0 28 18" aria-hidden="true"><path d="M1 9Q14 -7 27 9Q14 25 1 9Z"/><circle cx="14" cy="9" r="4"/></svg>Try the demo</a></div>`
+ $('#copy').innerHTML=`<div class="headline"><h1>${name}</h1><p>${caption}</p><a class="cta" href="#${id}"><svg viewBox="0 0 28 18" aria-hidden="true"><path d="M1 9Q14 -7 27 9Q14 25 1 9Z"/><circle cx="14" cy="9" r="4"/></svg>${route==='websites'?'Try the demo':'View collection'}</a></div>`
  document.querySelectorAll('.thumb').forEach((e,j)=>e.setAttribute('aria-pressed',order[j]===current))
  $('#count').textContent='0'+(order.indexOf(current)+1)
  hero.style.setProperty('--progress','0')
@@ -1165,7 +1190,7 @@ function artworkGrid(id){
  ${label==='SuperKids Books'?bookIntro:''}
  <div class="shelf cols-${entries.length}">${entries.map(([k,title,items])=>preview(items[0],title,bookCaptions[k]|| (items.length>1?items.length+' pieces ↗':items[0][2]),items.length>1?'#'+id+'/'+k:null)).join('')}</div></section>`).join('')
  const detail=()=>`<div class="shelf detail project-${key} cols-${selected[2].length} ${key==='icons'&&id==='games'?'icon-shelf':''}">${selected[2].map(item=>preview(item,item[1],item[2]===selected[1]||key==='icons'?'':item[2])).join('')}</div>`
- return `<section class="collection library library-${id}">
+ return `<section id="work" class="collection library library-${id}">
  ${selected?`<a class="back-link" href="#${id}">← All ${tabs[id]}</a>`:''}
  <h2>${selected?selected[1]:tabs[id]}</h2>
  ${selected&&id==='illustrations'&&sections.some(([label,entries])=>label==='SuperKids Books'&&entries.includes(selected))?'<p>SuperKids Books</p>'+bookIntro:''}
@@ -1261,8 +1286,13 @@ function setPause(value){
  $('#pause').innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">'+(paused?'<path d="M7 4L21 12 7 20Z"/>':'<rect x="5" y="4" width="5" height="16" rx="1"/><rect x="14" y="4" width="5" height="16" rx="1"/>')+'</svg>'
  $('#pause').setAttribute('aria-label',paused?'Play slideshow':'Pause slideshow')
 }
-function websiteLanding(){
- main.innerHTML=`<section id="hero" aria-label="Featured projects"><div id="scene" aria-hidden="true"></div><div id="copy"></div><aside>${order.map(i=>`<button class="thumb t${i}" aria-label="${projects[i][1]}" onclick="show(${i})">${pic(i===1?'stage/nanny-cam':artwork[i])}<i></i></button>`).join('')}</aside><div class="controls"><button aria-label="Previous" onclick="show(current-1)">←</button><b id="count"></b><span>/ 04</span><button aria-label="Next" onclick="show(current+1)">→</button><button id="pause" onclick="setPause(!paused)"></button></div><button class="scroll" onclick="document.querySelector('#work').scrollIntoView({behavior:reduce.matches?'instant':'smooth'})">Scroll <span>↓</span></button></section>`+gallery(true)+closing()
+function categoryLanding(){
+ const web=route==='websites'
+ slides=web?projects:highlights[route]
+ order=web?[1,2,3,0]:[0,1,2,3]
+ current=order[0]
+ const galleryHTML=web?gallery(true)+closing():artworkGrid(route)
+ main.innerHTML=`<section id="hero" aria-label="Featured projects"><div id="scene" aria-hidden="true"></div><div id="copy"></div><aside>${order.map(i=>`<button class="thumb ${web?'t'+i:'art-thumb'}" aria-label="${slides[i][1]}" onclick="show(${i})">${pic(web?(i===1?'stage/nanny-cam':artwork[i]):'portfolio/'+slides[i][2])}<i></i></button>`).join('')}</aside><div class="controls"><button aria-label="Previous" onclick="show(current-1)">←</button><b id="count"></b><span>/ 04</span><button aria-label="Next" onclick="show(current+1)">→</button><button id="pause" onclick="setPause(!paused)"></button></div><button class="scroll" onclick="document.querySelector('#work').scrollIntoView({behavior:reduce.matches?'instant':'smooth'})">Scroll <span>↓</span></button></section>`+galleryHTML
  hero=$('#hero');show(current);setPause(paused)
  let start,px=0,py=0,x=0,y=0
  hero.ontouchstart=e=>start=e.touches[0].clientX
@@ -1312,6 +1342,11 @@ document.addEventListener('click',e=>{
  const target={'#home':'.opening','#portfolio':'#work','#about':'#bio','#services':'#offers'}[a.hash]
  if(target)$(target)?.scrollIntoView()
 })
+let returnToGrid=null
+document.addEventListener('click',e=>{
+ const back=e.target.closest('.library .back-link')
+ if(back&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey)returnToGrid=back.hash.slice(1)
+})
 function render(){
  annDemo.stop()
  if(location.hash==='#banners/cover')history.replaceState(null,'','#illustrations/shark')
@@ -1327,7 +1362,7 @@ function render(){
   else a.removeAttribute('aria-current')
  })
  if(route==='home'||jump)landing()
- else if(route==='websites'){current=1;websiteLanding()}
+ else if(route==='websites'||(Object.hasOwn(highlights,route)&&!location.hash.split('/')[1]))categoryLanding()
  else if(Object.hasOwn(collections,route))main.innerHTML=artworkGrid(route)
  else if(i>=0){
  current=i;project(i)
@@ -1335,10 +1370,12 @@ function render(){
  document.title=(projects[i]?.[1]||tabs[route]||({portfolio:'Portfolio',about:'About',services:'Services'})[route]||'Home')+' — Rio Rosa Magpayo'
  window.scrollTo(0,0);reveal()
  if(jump)document.getElementById(jump)?.scrollIntoView()
+ if(hero&&returnToGrid===route)$('#work').scrollIntoView()
+ returnToGrid=null
  
 }
 reduce.onchange=()=>{if(hero)setPause(reduce.matches);else paused=reduce.matches}
 window.onhashchange=render
-window.onkeydown=e=>{if(hero&&e.key.startsWith('Arrow')&&['Left','Right'].includes(e.key.slice(5)))show(current+(e.key==='ArrowRight'?1:-1))}
+window.onkeydown=e=>{if(hero&&!document.querySelector('dialog[open]')&&e.key.startsWith('Arrow')&&['Left','Right'].includes(e.key.slice(5)))show(current+(e.key==='ArrowRight'?1:-1))}
 $('nav').onclick=e=>{if(!e.target.closest('a'))return;document.body.classList.remove('open');$('#toggle').setAttribute('aria-expanded',false)}
 render()
