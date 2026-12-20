@@ -13,7 +13,7 @@ document.addEventListener('keydown',e=>{
 $('#toggle').onclick=()=>$('#toggle').setAttribute('aria-expanded',document.body.classList.toggle('open'))
 function categorySlides(id){
  const covers={
-  games:['mates-icon-1','bopping','poppin-level','bowling','pops'],
+  games:['app-35','bopping','truck','gremlin','pops'],
   illustrations:['sb-eye','portrait'],
   banners:['fluent','affiliate','gx-yt0-2','gx-g5-3-4','gx-d8-11','anns-label','booklet','gx-g3-0-3'],
   ai:['calm','ai-wand-3','ai-iconsAI-1']
