@@ -1251,11 +1251,23 @@ function offerings(){
  return `<section id="offers" class="offer"><h2>Design services</h2>${services.map(([title,desc],i)=>`<article><small>0${i+1}</small><h3>${title}</h3><p>${desc}</p></article>`).join('')}</section>`
 }
 function about(){
- return `<section id="bio" class="offer bio"><h2>Rio Rosa Magpayo</h2>
- <p>I’m a freelance graphic designer and game artist with 13 years of experience. I draw characters, design game interfaces and build online stores. As Web and Graphics Design Lead at MK Art Technology, I guided a small team and set the visual direction for our projects.</p>
- <p>I also run TriDi HardCopy, my 3D printing shop, where I turn custom designs into physical products.</p>
- <p>For client campaigns, I use generative AI to explore product mockups and lifestyle scenes. I then edit the images to correct inconsistencies and match each brand.</p>
- <a href="#services" class="cta">Design services ↗</a></section>`
+ return `<section id="bio" class="offer bio">
+ <div class="bio-photo">${pic('rio-autumn','Rio Rosa Magpayo among autumn trees')}</div>
+ <div>
+ <h2>Meet the Design Magician</h2>
+ <p>Hi, I’m Rio Rosa Magpayo, a graphic designer, illustrator and game artist with 13 years of experience across digital and print design.</p>
+ <p>Over the years, I’ve brought characters to life for mobile games, turned children’s sketches into colorful book illustrations, designed product packaging and created websites and interfaces for businesses.</p>
+ <h3>A little more about me</h3>
+ <p>My creative journey has taken me from freelance illustration and game development to leading a design team at MK Art Technology, where I oversaw the creative direction of web and graphic design projects.</p>
+ <p>Today, I continue to explore new ways to create, incorporating generative AI into my design workflow for product photography concepts, marketing visuals and brand development.</p>
+ <p>My curiosity also extends beyond the screen. Through my 3D printing shop, TriDi HardCopy, I get to turn digital ideas into tangible, everyday creations.</p>
+ </div>
+ <div class="bio-invite">
+ <h3>Let's work together</h3>
+ <p>Whether you're developing a game, building a brand, launching a product or looking for someone to bring your ideas to life, I'd love to hear what you have in mind.</p>
+ <a class="cta" href="https://www.facebook.com/the.design.magician" target="_blank" rel="noopener noreferrer">Let's Talk</a>
+ <a class="cta" href="https://www.upwork.com/freelancers/riorosam" target="_blank" rel="noopener noreferrer">Hire Me on Upwork</a>
+ </div></section>`
 }
 function closing(){
  const profiles=[
