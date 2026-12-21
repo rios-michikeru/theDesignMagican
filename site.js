@@ -1252,9 +1252,9 @@ function offerings(){
 }
 function about(){
  return `<section id="bio" class="offer bio"><h2>Rio Rosa Magpayo</h2>
- <p>I started out designing HTML templates for eBay and working with online gaming communities. At Dumadu Games, I moved into drawing characters, building sprite sheets and designing the interfaces around them.</p>
- <p>Freelance projects took me from book illustrations to mobile apps. In 2017, I joined MK Art Technology as a mobile UI designer. In 2020, I stepped into the lead designer role, mentoring designers and working with developers from the first sketch through delivery.</p>
- <p>I studied computer science at Bulacan State University. These days I draw in Photoshop and Illustrator, plan interfaces in Figma and Adobe XD, and work with Unbounce and ClickFunnels for landing pages.</p>
+ <p>I’m a freelance graphic designer and game artist with 13 years of experience. I draw characters, design game interfaces and build online stores. As Web and Graphics Design Lead at MK Art Technology, I guided a small team and set the visual direction for our projects.</p>
+ <p>I also run TriDi HardCopy, my 3D printing shop, where I turn custom designs into physical products.</p>
+ <p>For client campaigns, I use generative AI to explore product mockups and lifestyle scenes. I then edit the images to correct inconsistencies and match each brand.</p>
  <a href="#services" class="cta">Design services ↗</a></section>`
 }
 function closing(){
