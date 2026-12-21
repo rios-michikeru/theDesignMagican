@@ -143,7 +143,6 @@ function bind(view){
  const b=e.target.closest('button')
  if(!b)return
  const d=b.dataset
- if(b.classList.contains('amenu'))b.setAttribute('aria-expanded',q('.adrawer').classList.toggle('shown'))
  if(d.pg!==undefined){page=+d.pg;refresh();q('.abar').scrollIntoView()}
  if(d.move){related=(related+Number(d.move)+items.length)%items.length;q('.arecs').outerHTML=recs()}
  if(d.img){const pic=q('.apair .apic');pic.querySelector('img').src='assets/parts/'+d.img+'.webp';pic.classList.toggle('oilpic',d.img.startsWith('ann'))}
