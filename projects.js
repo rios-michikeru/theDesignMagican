@@ -78,7 +78,14 @@ const sums=()=>{
  return {price,subtotal,count,ship,discount,total:subtotal+ship-discount}
 }
 const scList=()=>group([...bag].reverse(),([i,q])=>`<div class="mini-row">${scImg(i)}<div>${productsSC[i][0]}<br>Unit price: ${cash(productsSC[i][1])}<br>Quantity: ${q}</div></div>`)
-const sunNav=()=>`<div class="sunbar" id="top"><a href="#sun">${art('sun47','SunCrew')}</a><div><div class="wellmenu"><a href="#sun/6">Wellness</a><div>${group(categories,(n,i)=>i===4?`<a href="#sun/7">${n}</a>`:go('#sun/6',n))}</div></div>${group(['Solar','Education','Join','Contact'],(t,i)=>go(['solar','crew','join','contact'][i],t))}</div>${demoToggle('Sun Crew')}<div class="storelinks"><div><a href="#sun/8">Register</a><a href="#sun/8">Login</a><a href="#sun/4" aria-label="Account">♡ (0)</a><div class="minicart"><a href="#sun/1">${art("sc-sign5","Cart")} (${sums().count})</a><div>${scList()}<p>Sub-Total: <b>${cash(sums().subtotal)}</b></p>${go('#sun/1','Go to cart','scbutton')} ${go('#sun/9','Checkout','scbutton')}</div></div></div><input type="search" placeholder="Search store" aria-label="Search products"></div></div>`
+const sunNav=()=>`<div class="sunbar" id="top"><a href="#sun">${art('sun47','SunCrew')}</a>
+<div class="sun-actions">
+ ${demoToggle('Sun Crew')}
+ <button type="button" aria-label="Search" aria-controls="sun-search" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button>
+ <button type="button" aria-label="Account" aria-controls="sun-account" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></button>
+ <a href="#sun/1" aria-label="Cart, ${sums().count} items"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 3h3l3 13h12l3-10H5"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg><b>${sums().count}</b></a>
+</div>
+<div class="sun-links"><div class="wellmenu"><a href="#sun/6">Wellness</a><div>${group(categories,(n,i)=>i===4?`<a href="#sun/7">${n}</a>`:go('#sun/6',n))}</div></div>${group(['Solar','Education','Join','Contact'],(t,i)=>go(['solar','crew','join','contact'][i],t))}</div><div class="storelinks"><div id="sun-account"><a href="#sun/8">Register</a><a href="#sun/8">Login</a><a href="#sun/4" aria-label="Account">♡ (0)</a><div class="minicart"><a href="#sun/1">${art("sc-sign5","Cart")} (${sums().count})</a><div>${scList()}<p>Sub-Total: <b>${cash(sums().subtotal)}</b></p>${go('#sun/1','Go to cart','scbutton')} ${go('#sun/9','Checkout','scbutton')}</div></div></div><input id="sun-search" type="search" placeholder="Search store" aria-label="Search products"></div></div>`
 const sunFoot=()=>`<footer id="contact">${art('sun48','SunCrew')}${group([40,41,42],i=>`<div>${sourceCopy.sun[i]}</div>`)}<div class="networks">${group([0,1,2],i=>art('sc-social'+i))}</div><p>${sourceCopy.sun[43]}</p></footer>`
 function cardsSC(start=1,end=21){
  return `<div class="sc-products">${group(productsSC.slice(start,end),([name,cost,old,stars],n)=>`<div>${scImg(start+n)}<b>${name}</b><div class="rating" style="--stars:${stars*20}%" aria-label="${stars} out of 5">★★★★★</div><p>${cash(cost)}　<del>${cash(old)}</del></p><button class="scbutton" data-detail="${start+n}">View Details</button></div>`)}</div>`
@@ -157,7 +164,7 @@ function project(i){
  if(id==='ann')annDemo.bind(view)
  const toggle=view.querySelector('.staff-toggle,.demo-toggle,.amenu')
  if(toggle){
-  const links=view.querySelector({staff:'.staffnav',sun:'.sunbar>div:nth-child(2)',kanga:'.knav',ann:'.adrawer'}[id])
+  const links=view.querySelector({staff:'.staffnav',sun:'.sun-links',kanga:'.knav',ann:'.adrawer'}[id])
   links.id=id+'-links'
   toggle.setAttribute('aria-controls',links.id)
   links.setAttribute('role','navigation')
@@ -177,13 +184,35 @@ function project(i){
     {height:end+'px',display:'flex',overflow:'hidden'}
    ],{duration:open?350:260,easing:'cubic-bezier(.22,.7,.28,1)'})
   }
-  toggle.onclick=()=>setMenu(toggle.getAttribute('aria-expanded')!=='true')
+  const tools=view.querySelectorAll('.sun-actions button:not(.demo-toggle)')
+  function closeTools(){
+   tools.forEach(btn=>btn.setAttribute('aria-expanded','false'))
+  }
+  toggle.onclick=()=>{
+   closeTools()
+   setMenu(toggle.getAttribute('aria-expanded')!=='true')
+  }
+  tools.forEach(btn=>{
+   btn.onclick=()=>{
+    const open=btn.getAttribute('aria-expanded')!=='true'
+    closeTools()
+    if(toggle.getAttribute('aria-expanded')==='true')setMenu(false,false)
+    btn.setAttribute('aria-expanded',String(open))
+    const panel=view.querySelector('#'+btn.getAttribute('aria-controls'))
+    if(open && panel.matches('input'))panel.focus({preventScroll:true})
+    else btn.focus({preventScroll:true})
+   }
+  })
   links.onclick=e=>{
    // Collapse before the delegated section handler measures the scroll target.
    if(e.target.closest('button,a') && toggle.offsetWidth)setMenu(false,false)
   }
   view.addEventListener('keydown',e=>{
-   if(e.key==='Escape' && toggle.getAttribute('aria-expanded')==='true')setMenu(false)
+   if(e.key!=='Escape')return
+   tools.forEach(btn=>{
+    if(btn.getAttribute('aria-expanded')==='true'){closeTools();btn.focus()}
+   })
+   if(toggle.getAttribute('aria-expanded')==='true')setMenu(false)
   })
  }
  if(id==='kanga')kangaMotion(view)
