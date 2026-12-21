@@ -86,7 +86,13 @@ const sunNav=()=>`<div class="sunbar" id="top"><a href="#sun">${art('sun47','Sun
  <a href="#sun/1" aria-label="Cart, ${sums().count} items"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 3h3l3 13h12l3-10H5"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg><b>${sums().count}</b></a>
 </div>
 <div class="sun-links"><div class="wellmenu"><a href="#sun/6">Wellness</a><div>${group(categories,(n,i)=>i===4?`<a href="#sun/7">${n}</a>`:go('#sun/6',n))}</div></div>${group(['Solar','Education','Join','Contact'],(t,i)=>go(['solar','crew','join','contact'][i],t))}</div><div class="storelinks"><div id="sun-account"><a href="#sun/8">Register</a><a href="#sun/8">Login</a><a href="#sun/4" aria-label="Account">♡ (0)</a><div class="minicart"><a href="#sun/1">${art("sc-sign5","Cart")} (${sums().count})</a><div>${scList()}<p>Sub-Total: <b>${cash(sums().subtotal)}</b></p>${go('#sun/1','Go to cart','scbutton')} ${go('#sun/9','Checkout','scbutton')}</div></div></div><input id="sun-search" type="search" placeholder="Search store" aria-label="Search products"></div></div>`
-const sunFoot=()=>`<footer id="contact">${art('sun48','SunCrew')}${group([40,41,42],i=>`<div>${sourceCopy.sun[i]}</div>`)}<div class="networks">${group([0,1,2],i=>art('sc-social'+i))}</div><p>${sourceCopy.sun[43]}</p></footer>`
+const sunFoot=()=>`<footer id="contact">
+ <div class="sun-brand">${art('sun48','SunCrew')}<div class="networks">${group([0,1,2],i=>art('sc-social'+i))}</div></div>
+ <div class="sun-footer-group"><a href="#sun/0/crew">About Us</a><a href="#sun/0/join">Become a Pro</a><a href="#sun/8">Affiliate Login</a></div>
+ <div class="sun-footer-group"><a href="#sun/4">My Account</a><span>Contact</span><span>Apps &amp; Setup Tutorials</span></div>
+ <div class="sun-footer-group sun-policies">${group(sourceCopy.sun[41].split('\n'),label=>`<span>${label}</span>`)}</div>
+ <p>${sourceCopy.sun[43].trim()}</p>
+</footer>`
 function cardsSC(start=1,end=21){
  return `<div class="sc-products">${group(productsSC.slice(start,end),([name,cost,old,stars],n)=>`<div>${scImg(start+n)}<b>${name}</b><div class="rating" style="--stars:${stars*20}%" aria-label="${stars} out of 5">★★★★★</div><p>${cash(cost)}　<del>${cash(old)}</del></p><button class="scbutton" data-detail="${start+n}">View Details</button></div>`)}</div>`
 }
