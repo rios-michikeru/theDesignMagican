@@ -5,8 +5,9 @@ const photos=(ids)=>group(ids,n=>`<button class="photo" aria-label="Enlarge phot
 const s=sourceCopy.staff,k=sourceCopy.kanga,a=sourceCopy.ann
 const footerLabels=[83,84,85].flatMap(n=>s[n].split('\n'))
 const staffPage=()=>`
-<div class="royal" id="top">${art("royal48",s[6])}</div>
-<div class="staffnav">${group(['top','about','legend','levels','faq','staff-footer'],(key,i)=>go(key,s[i+7]))}</div>
+<div class="royal" id="top">${art("royal48",s[6])}
+<button class="staff-toggle" type="button" aria-controls="staff-links" aria-expanded="false" aria-label="Staff of Moses menu"><span></span></button></div>
+<div class="staffnav" id="staff-links" role="navigation" aria-label="Staff of Moses">${group(['top','about','legend','levels','faq','staff-footer'],(key,i)=>go(key,s[i+7]))}</div>
 <section class="shero"><span class="staff-camera" aria-hidden="true">
 <svg class="staff-light" viewBox="0 0 1928 665" aria-hidden="true" focusable="false">
  <defs>
@@ -152,6 +153,20 @@ function project(i){
  const view=$('.viewport')
  if(isSun)view.addEventListener('input',e=>{if(e.target.dataset.ship!==undefined)demoShip[+e.target.dataset.ship]=e.target.value})
  if(id==='ann')annDemo.bind(view)
+ if(id==='staff'){
+  const toggle=view.querySelector('.staff-toggle')
+  const closeMenu=()=>{
+   toggle.setAttribute('aria-expanded','false')
+   toggle.focus({preventScroll:true})
+  }
+  toggle.onclick=()=>toggle.setAttribute('aria-expanded',toggle.getAttribute('aria-expanded')!=='true')
+  view.querySelector('.staffnav').onclick=e=>{
+   if(e.target.closest('button') && toggle.offsetWidth)closeMenu()
+  }
+  view.addEventListener('keydown',e=>{
+   if(e.key==='Escape' && toggle.getAttribute('aria-expanded')==='true')closeMenu()
+  })
+ }
  if(id==='kanga')kangaMotion(view)
  const tab=$('.tools [aria-current]');if(tab)tab.parentElement.scrollLeft=tab.offsetLeft-tab.parentElement.offsetLeft-12
  $('#size').onclick=()=>{const big=$('.client').classList.toggle('wide');$('#size').textContent=big?'Fit width':'Desktop width'}

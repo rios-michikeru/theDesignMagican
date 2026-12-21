@@ -666,3 +666,19 @@
  .sun #join>div,.sun #join img{transform:none}
 }
 
+
+.client.staff .staff-toggle{display:none}
+@container(max-width:900px){
+ .client.staff:not(.wide) .royal{display:flex;align-items:center;justify-content:space-between;padding:12px 4%;gap:10px}
+ .client.staff:not(.wide) .royal img{width:min(68%,240px);margin:0}
+ .client.staff:not(.wide) .staff-toggle{display:grid;place-items:center;width:44px;height:44px;padding:0;color:#171717;background:transparent;border:0}
+ .staff-toggle span,.staff-toggle span:before,.staff-toggle span:after{display:block;width:24px;height:2px;background:currentColor}
+ .staff-toggle span:before,.staff-toggle span:after{content:"";transform:translateY(-7px)}
+ .staff-toggle span:after{transform:translateY(5px)}
+ .staff-toggle[aria-expanded=true] span{background:transparent}
+ .staff-toggle[aria-expanded=true] span:before{transform:rotate(45deg)}
+ .staff-toggle[aria-expanded=true] span:after{transform:translateY(-2px) rotate(-45deg)}
+ .client.staff:not(.wide) .staffnav{display:none}
+ .client.staff:not(.wide) .royal:has(.staff-toggle[aria-expanded=true]) + .staffnav{display:flex;flex-direction:column;gap:0;padding:0 4% 10px}
+ .client.staff:not(.wide) .staffnav button{width:100%;min-height:46px;border-top:1px solid #ddd;font-size:15px;text-align:left}
+}
