@@ -732,3 +732,7 @@
  }
 }
 @keyframes sun-reveal{from{max-height:0}to{max-height:48px}}
+@container(max-width:700px){
+ .sun:not(.wide) :is(#wellness-promo,#solar)>div{text-align:center}
+ .sun:not(.wide) :is(#wellness-promo,#solar) .teal{margin-inline:auto}
+}
