@@ -625,10 +625,20 @@
 .oils .dots button,.oils .arotate{display:grid;place-items:center;width:clamp(40px,4.5cqw,68px);height:44px}
 .oils .dots button:before{content:'';width:clamp(10px,1.2cqw,18px);aspect-ratio:1;border-radius:50%;background:#fffa}
 .oils .dots button[aria-pressed=true]:before{background:white;box-shadow:0 0 0 2px #80b627}
-.oils .arotate{position:absolute;right:1%;bottom:1%;font:18px Arial;text-shadow:0 1px 4px #222}
+.client.ann .oils .arotate{
+ position:absolute;right:clamp(10px,2cqw,32px);bottom:4.5cqw;
+ width:44px;height:44px;padding:0;border:0;border-radius:50%;
+ color:white;background:#10190fba;box-shadow:inset 0 0 0 1px #ffffffa6;
+ backdrop-filter:blur(6px)
+}
+.oils .arotate svg{width:21px;height:21px;fill:currentColor}
+.oils .arotate .play-mark,.oils .arotate.paused .pause-mark{display:none}
+.oils .arotate.paused .play-mark{display:block}
+.client.ann .oils .arotate:is(:hover,:focus-visible){background:#345b0e;box-shadow:inset 0 0 0 2px white}
+.client.ann .oils .arotate:focus-visible{outline:2px solid #fff;outline-offset:3px}
 @container(max-width:740px){
  .client.ann .oils .ann-slide{padding:38px 12px 72px}
- .client.ann .oils .dots{bottom:10px}
+ .client.ann .oils :is(.dots,.arotate){bottom:10px}
  .ann-slide>div{margin-top:14px}
  .client.ann .ann-slide .buy{margin-top:20px}
 }

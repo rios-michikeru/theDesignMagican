@@ -82,14 +82,16 @@ const slides=[
 const carousel=()=>`<section class="oils" aria-label="Featured collections" aria-roledescription="carousel">
 ${group(slides,([image,title,text,url],i)=>`<div class="ann-slide" style="background-image:linear-gradient(#0005,#0005),url(assets/parts/${image}.webp)" ${i?'inert hidden':''}><b>${title}</b><div>${text}</div>${go('#ann/'+url,'Shop now','buy')}</div>`)}
 <div class="dots">${group(slides,([,title],i)=>`<button aria-label="Show ${title}" aria-pressed="${!i}"></button>`)}</div>
-<button class="arotate" aria-label="Pause slideshow">Ⅱ</button></section>`
+<button class="arotate" aria-label="Pause slideshow">
+ <svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause-mark" d="M5 4h5v16H5zM14 4h5v16h-5z"/><path class="play-mark" d="M6 3v18l15-9z"/></svg>
+</button></section>`
 let dispose=()=>{}
 function startSlides(root){
  const panels=[...root.querySelectorAll('.ann-slide')],dots=[...root.querySelectorAll('.dots button')],pause=root.querySelector('.arotate')
- let current=0,paused=reduce.matches,hover=false,timer,x,y
+ let current=0,paused=reduce.matches,timer,x,y
  function schedule(){
   clearTimeout(timer)
-  if(!paused&&!hover&&!document.hidden)timer=setTimeout(()=>show(current+1,1),6500)
+  if(!paused&&!document.hidden)timer=setTimeout(()=>show(current+1,1),6500)
  }
  function show(n,dir=Math.sign(n-current)){
   n=(n+slides.length)%slides.length
@@ -100,20 +102,24 @@ function startSlides(root){
    dots[i].setAttribute('aria-pressed',i===n)
    if(p.hidden)return
    if(reduce.matches){p.hidden=i!==n;return}
-   const move=`translateX(${dir*100}%)`
-   const anim=p.animate(i===n?[{transform:move},{transform:'none'}]:[{transform:'none'},{transform:`translateX(${-100*dir}%)`}],{duration:720,easing:'cubic-bezier(.65,0,.25,1)'})
+   const frame=(x,blur)=>({
+    transform:`translateX(${x*dir}%) scale(${1+blur*.008})`,filter:`blur(${blur}px)`
+   })
+   const anim=p.animate(i===n
+    ?[frame(100,0),frame(50,6),frame(0,0)]
+    :[frame(0,0),frame(-50,6),frame(-100,0)],
+    {duration:760,easing:'cubic-bezier(.58,0,.22,1)'})
    anim.onfinish=()=>{if(i!==current)p.hidden=true}
   })
   current=n;schedule()
  }
  function playback(stop){
-  paused=stop;pause.textContent=stop?'▶':'Ⅱ'
+  paused=stop
+  pause.classList.toggle('paused',stop)
   pause.setAttribute('aria-label',(stop?'Play':'Pause')+' slideshow');schedule()
  }
  dots.forEach((b,i)=>b.onclick=()=>show(i))
  pause.onclick=()=>playback(!paused)
- root.onmouseenter=()=>{hover=true;schedule()}
- root.onmouseleave=()=>{hover=false;schedule()}
  root.onfocusin=e=>{if(e.target!==pause)playback(true)}
  root.onkeydown=e=>{if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();show(current+(e.key==='ArrowRight'?1:-1),e.key==='ArrowRight'?1:-1);dots[current].focus()}}
  root.ontouchstart=e=>{x=e.touches[0].clientX;y=e.touches[0].clientY}
