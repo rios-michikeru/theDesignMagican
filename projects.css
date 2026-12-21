@@ -678,7 +678,7 @@
  .staff-toggle[aria-expanded=true] span{background:transparent}
  .staff-toggle[aria-expanded=true] span:before{transform:rotate(45deg)}
  .staff-toggle[aria-expanded=true] span:after{transform:translateY(-2px) rotate(-45deg)}
- .client.staff:not(.wide) .staffnav{display:none}
- .client.staff:not(.wide) .royal:has(.staff-toggle[aria-expanded=true]) + .staffnav{display:flex;flex-direction:column;gap:0;padding:0 4% 10px}
- .client.staff:not(.wide) .staffnav button{width:100%;min-height:46px;border-top:1px solid #ddd;font-size:15px;text-align:left}
+ .client.staff:not(.wide) .staffnav{display:none;flex-direction:column;gap:0;padding:0 4%;min-height:0}
+ .client.staff:not(.wide) .royal:has(.staff-toggle[aria-expanded=true]) + .staffnav{display:flex}
+ .client.staff:not(.wide) .staffnav button{flex:none;width:100%;min-height:46px;border-top:1px solid #ddd;font-size:15px;text-align:left}
 }

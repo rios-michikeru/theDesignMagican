@@ -155,16 +155,27 @@ function project(i){
  if(id==='ann')annDemo.bind(view)
  if(id==='staff'){
   const toggle=view.querySelector('.staff-toggle')
-  const closeMenu=()=>{
-   toggle.setAttribute('aria-expanded','false')
-   toggle.focus({preventScroll:true})
+  const links=view.querySelector('.staffnav')
+  let slide
+  const setMenu=(open,animate=true)=>{
+   const start=links.getBoundingClientRect().height
+   slide?.cancel()
+   toggle.setAttribute('aria-expanded',String(open))
+   if(!open)toggle.focus({preventScroll:true})
+   if(!animate || reduce.matches)return
+   const end=open?links.getBoundingClientRect().height:0
+   slide=links.animate([
+    {height:start+'px',display:'flex',overflow:'hidden'},
+    {height:end+'px',display:'flex',overflow:'hidden'}
+   ],{duration:open?350:260,easing:'cubic-bezier(.22,.7,.28,1)'})
   }
-  toggle.onclick=()=>toggle.setAttribute('aria-expanded',toggle.getAttribute('aria-expanded')!=='true')
-  view.querySelector('.staffnav').onclick=e=>{
-   if(e.target.closest('button') && toggle.offsetWidth)closeMenu()
+  toggle.onclick=()=>setMenu(toggle.getAttribute('aria-expanded')!=='true')
+  links.onclick=e=>{
+   // Collapse before the delegated section handler measures the scroll target.
+   if(e.target.closest('button') && toggle.offsetWidth)setMenu(false,false)
   }
   view.addEventListener('keydown',e=>{
-   if(e.key==='Escape' && toggle.getAttribute('aria-expanded')==='true')closeMenu()
+   if(e.key==='Escape' && toggle.getAttribute('aria-expanded')==='true')setMenu(false)
   })
  }
  if(id==='kanga')kangaMotion(view)
